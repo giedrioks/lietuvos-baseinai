@@ -1,397 +1,392 @@
-<!doctype html>
-<html lang="lt">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lietuvos baseinai — žemėlapis</title>
-
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pools of Lithuania</title>
+<meta name="description" content="A shared checklist for visiting the 25 and 50 metre swimming pools of Lithuania.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2319b9c6%27/%3E%3Cpath d=%27M4 12q4-4 8 0t8 0 8 0M4 21q4-4 8 0t8 0 8 0%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%273%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
-  html, body { height: 100%; margin: 0; }
-  body { display: flex; flex-direction: column; }
+:root{color-scheme:light dark;--water:light-dark(#19b9c6,#0b7f8d);--deep:light-dark(#075a70,#063b4b);--bg:light-dark(#fff,#08222b);--ink:light-dark(#052c38,#e6f7f8);--mute:light-dark(#44646d,#9dbcc3);--line:light-dark(#cfe3e6,#1f4450);--soft:light-dark(#e6f7f8,#0f303b);--land:light-dark(#e2f6f4,#12596a);--p1:#e5352b;--p2:#ffc61a;--p3:light-dark(#5a2fd0,#9d86ff);--off:light-dark(#fff,#08222b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;font-stretch:115%;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:750;font-stretch:112%}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{min-height:44px;padding:8px 18px;border:0;border-radius:22px;background:var(--p2);color:#052c38;font-weight:700}
+.btn.q{background:transparent;border:2px solid currentColor;color:inherit}
+input[type=text],select{min-height:44px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;font-size:16px;width:100%}
 
-  header.app-header {
-    padding: 0.6rem 1rem;
-    border-bottom: 1px solid var(--pico-muted-border-color);
-    flex: 0 0 auto;
-  }
-  header.app-header h1 { font-size: 1.1rem; margin: 0; }
-  header.app-header p { margin: 0.15rem 0 0; font-size: 0.85rem; color: var(--pico-muted-color); }
+/* pool */
+.pool{background:var(--water);color:#032833;padding-top:24px}
+:root[data-theme=dark] .pool{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pool{color:#fff}}
+.top{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;padding-bottom:20px}
+.top p{font-weight:600}
+.lanes{position:relative;border-block:14px solid #f4fbfb;background:repeating-linear-gradient(90deg,#ffffff00 0 38px,#ffffff2e 38px 40px)}
+.lane{position:relative;display:grid;grid-template-columns:clamp(112px,20vw,230px) 1fr;height:clamp(84px,13vh,118px)}
+.deck{background:#f4fbfb;color:#052c38;padding:8px 10px 8px max(16px,calc((100vw - 1240px)/2 + 3vw));display:flex;flex-direction:column;justify-content:center;border-right:8px solid var(--c)}
+.deck input{border:0;border-bottom:2px dashed #7fa3ab;border-radius:0;background:none;padding:0;min-height:36px;font-weight:750;font-size:18px;color:#052c38}
+.deck span{font-size:14px;color:#33565f;font-variant-numeric:tabular-nums}
+.run{position:relative;margin-right:max(16px,3vw)}
+.run::before{content:"";position:absolute;inset:calc(50% - 5px) 26px;background:#04455a66;box-shadow:-0px 0 0 0;border-inline:0}
+.run::after{content:"";position:absolute;right:20px;top:26%;bottom:26%;width:10px;background:#04455a66}
+.lane+.lane::before{content:"";position:absolute;z-index:1;top:-7px;left:clamp(112px,20vw,230px);right:0;height:14px;background:radial-gradient(circle at 7px 7px,#e5352b 6px,#0000 6.6px) 0 0/28px 14px,radial-gradient(circle at 7px 7px,#fff 6px,#0000 6.6px) 14px 0/28px 14px}
+.sw{position:absolute;z-index:2;top:50%;width:clamp(74px,11vw,124px);translate:0 -50%;left:calc((100% - clamp(74px,11vw,124px))*var(--p,0));transition:left 1.1s cubic-bezier(.3,.7,.2,1)}
+.sw svg{display:block;width:100%;overflow:visible}
 
-  .layout {
-    flex: 1 1 auto;
-    display: flex;
-    min-height: 0; /* allow children to scroll */
-  }
+/* map */
+.deep{background:var(--deep);color:#fff;padding-block:clamp(28px,4vw,52px)}
+.duo{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px clamp(24px,4vw,56px);align-items:start}
+#map{display:block;width:100%}
+#map .land{fill:var(--land)}
+#map text{font-size:13px;font-weight:650;fill:light-dark(#04394a,#e6f7f8);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--land);stroke-width:3px}
+.dot{cursor:pointer}.dot circle.rim{fill:#fff;stroke:#04394a;stroke-width:1.5}
+.dot.sel circle.rim{stroke:var(--p2);stroke-width:5}.dot:focus{outline:none}.dot:focus-visible circle.rim{stroke:var(--p2);stroke-width:5}
+.dot.un{opacity:.55}
+.pick{background:#ffffff17;border-radius:10px;padding:14px 16px;margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.pick div{flex:1 1 230px}.pick b{font-size:18px}.pick p{font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;flex:0 1 auto!important}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}
+.figs b{display:block;font-size:clamp(30px,3.6vw,46px);line-height:1.05;font-weight:800;font-stretch:110%;font-variant-numeric:tabular-nums}
+.figs span{font-size:15px;color:#cdeaf0}
+.cty{margin-top:26px;display:grid;gap:7px}
+.cty h3{margin:0 0 4px;font-size:18px}
+.cty>div{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;font-size:15px}
+.tiles{display:flex;flex-wrap:wrap;gap:4px}
+.tile{width:20px;height:20px;border-radius:3px;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);background:#ffffff2b;outline:1px solid #ffffff55;outline-offset:-1px}
 
-  #map {
-    flex: 0 0 66.6667%;
-    height: 100%;
-  }
+.join{background:var(--p2);color:#052c38;padding-block:16px}.join form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}.join p{flex:1 1 260px;font-weight:600}.join label{font-size:14px}.join input{display:block;min-height:44px;font-size:16px;padding:6px 10px;border:2px solid #052c38;border-radius:8px;background:#fff;color:#052c38;width:200px}.join .btn{background:#052c38;color:#fff}
+#sync{font-size:15px;font-weight:600}
+/* table */
+.list{padding-block:clamp(28px,4vw,56px)}
+.tools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;margin:18px 0 8px;align-items:end}
+label.f{font-size:14px;color:var(--mute);display:block}
+#msg{padding:10px 14px;border-radius:8px;background:var(--p2);color:#052c38;font-weight:600;margin-top:12px}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;text-align:left;color:var(--mute);font-weight:650;padding:10px 8px;border-bottom:3px solid var(--water);vertical-align:bottom}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th.ck,td.ck{text-align:center;width:76px;overflow-wrap:anywhere}
+th.pr,td.pr{width:120px}
+.nm{display:block;border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:17px;line-height:1.25}
+.nm:hover{text-decoration:underline}
+.sub{font-size:14px;color:var(--mute);display:block}
+.links{display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}.links a{color:light-dark(#00687a,#6fdbe6);font-weight:650;padding-block:6px;display:inline-block}.links .cl a{font-weight:400;font-variant-numeric:tabular-nums}
+.co a{color:inherit;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;display:inline-block;padding-block:10px}
+input[type=checkbox]{appearance:none;width:44px;height:44px;margin:0;border:2px solid light-dark(#6d959e,#58808a);border-radius:9px;background:var(--bg);cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle}
+input[type=checkbox]:checked{background:var(--c);border-color:var(--c)}
+input[type=checkbox]:checked::after{content:"";width:24px;height:20px;background:var(--t);clip-path:polygon(8% 48%,0 62%,38% 100%,100% 14%,86% 0,37% 70%)}
+input[type=checkbox]:disabled{opacity:.3;cursor:not-allowed}
+.c1{--c:var(--p1);--t:#fff}.c2{--c:var(--p2);--t:#052c38}.c3{--c:var(--p3);--t:light-dark(#fff,#0d0533)}
+.eur{position:relative;display:block}.eur input{padding-left:28px;font-variant-numeric:tabular-nums}.eur::before{content:"€";position:absolute;left:12px;top:10px;color:var(--mute)}
+tr.full td{background:var(--soft)}
+tr.flash td{background:light-dark(#fff0b8,#4b4315)}
+.sm{min-height:36px;padding:4px 12px;font-size:14px;border-radius:18px;margin-top:6px}
+details{margin-top:24px;border-top:3px solid var(--water);padding-top:6px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;font-size:18px}
+form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+form .w{grid-column:span 2}
+.note{font-size:15px;color:var(--mute);max-width:75ch;margin-top:20px}
+/* prices */
+.cost{background:var(--soft);padding-block:clamp(28px,4vw,56px)}
+.bars{display:grid;gap:8px;margin-top:20px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:12px;align-items:center;font-size:15px}
+.bar i{display:flex;font-style:normal;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar i::before{content:"";height:22px;width:calc((100% - 70px)*var(--w));background:var(--water);border-radius:0 4px 4px 0;flex:none}
+.each{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:16px}.each b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.each span{border-left:8px solid var(--c);padding-left:12px}
+@media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:1fr 1fr}.tools>:first-child{grid-column:1/-1}form{grid-template-columns:1fr 1fr}
+ .co{display:none}.links .cl{display:inline}}
+@media(max-width:600px){thead{display:none}tbody tr{display:grid;grid-template-columns:repeat(3,56px) 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}tr.full,tr.flash{background:var(--soft)}td{border:0;padding:0!important}td.nmc{grid-column:1/-1}td.ck{width:auto}td.ck::after{content:attr(data-n);display:block;font-size:13px;line-height:1.2;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td.pr{width:auto}.bar{grid-template-columns:1fr;gap:2px}.deck input{font-size:16px}}
+@media(min-width:821px){.links .cl{display:none}}
+@media(prefers-reduced-motion:reduce){.sw{transition:none}}
+</style></head><body>
+<header class="pool"><div class="in top"><h1>Pools of Lithuania</h1><p id="lead">Every pool of 25 m or longer we could find, school pools left out.<br><span id="sync" role="status"></span></p></div>
+<div class="lanes" id="lanes"></div></header>
+<section class="join" id="join" hidden><div class="in"><form id="pinform"><p id="pinmsg">Enter your group's PIN to load the ticks and prices.</p><label for="pin">PIN<input type="password" id="pin" autocomplete="current-password" required></label><button class="btn">Open tracker</button></form></div></section>
 
-  #list-panel {
-    flex: 0 0 33.3333%;
-    height: 100%;
-    overflow-y: auto;
-    padding: 0.75rem;
-    border-left: 1px solid var(--pico-muted-border-color);
-    box-sizing: border-box;
-  }
+<section class="deep"><div class="in duo">
+<div><svg id="map" role="group" aria-label="Map of Lithuania with every pool"></svg>
+<div class="pick" aria-live="polite"><div id="pick"></div><div class="acts"><button class="btn" id="dice">Pick our next pool</button><button class="btn q" id="goto" hidden>Show in list</button></div></div></div>
+<div><div class="figs" id="figs"></div><div class="cty" id="cty"></div></div>
+</div></section>
 
-  #list-panel h2 {
-    font-size: 1rem;
-    margin: 0 0 0.75rem;
-  }
+<main class="in list"><h2>Pool list</h2>
+<p id="msg" role="status" hidden></p>
+<div class="tools"><label class="f">Search pool, city or county<input type="text" id="q" autocomplete="off"></label>
+<label class="f">Show<select id="show"><option value="all">All pools</option></select></label>
+<label class="f">Sort by<select id="sort"><option value="city">City</option><option value="county">County</option><option value="least">Fewest visits first</option><option value="price">Price, high to low</option></select></label>
+<span class="sub" id="cnt" style="padding-bottom:12px"></span></div>
+<table><thead><tr><th>Pool</th><th class="co">Coordinates</th><th class="ck" data-h="1"></th><th class="ck" data-h="2"></th><th class="ck" data-h="3"></th><th class="pr">Ticket per person</th></tr></thead><tbody id="tb"></tbody></table>
+<details id="addbox"><summary>Add a pool we missed</summary><form id="add">
+<label class="f w">Name<input type="text" id="a-name" maxlength="80" required></label><label class="f w">City<input type="text" id="a-city" maxlength="40" required></label><label class="f w">Address<input type="text" id="a-addr" maxlength="120"></label>
+<label class="f w">Coordinates, such as 54.6872, 25.2797<input type="text" id="a-geo" required></label><label class="f">Length<select id="a-len"><option value="25">25 m</option><option value="50">50 m</option></select></label><label class="f">Lanes<input type="text" id="a-lanes" inputmode="numeric"></label><label class="f w">Website<input type="text" id="a-web" inputmode="url" maxlength="300"></label><button class="btn">Add pool</button></form><p id="a-err" class="note" role="alert" hidden></p></details>
+<p class="note">Lengths were checked in December 2026 against pool websites, city pages, news and visitor reviews. Pools marked “length not confirmed” stay out of the totals until you confirm them. Pools owned by schools or colleges are left out (Rietavas, Telšiai, Kėdainiai, Tytuvėnai). Addresses and coordinates come from Google Maps.</p>
+</main>
+<section class="cost"><div class="in"><h2>What it costs us</h2><div id="cost"></div></div></section>
 
-  .pool-item {
-    cursor: pointer;
-    padding: 0.6rem 0.7rem;
-    margin-bottom: 0.4rem;
-    border-radius: var(--pico-border-radius);
-    border: 1px solid var(--pico-muted-border-color);
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-  .pool-item:hover {
-    background-color: var(--pico-muted-border-color);
-  }
-  .pool-item.active {
-    background-color: var(--pico-primary);
-    border-color: var(--pico-primary);
-  }
-  .pool-item.active strong,
-  .pool-item.active .pool-city {
-    color: var(--pico-primary-inverse);
-  }
-
-  .pool-item strong { display: block; font-size: 0.95rem; }
-  .pool-item .pool-city { font-size: 0.8rem; color: var(--pico-muted-color); }
-
-  .popup-content { max-width: 230px; }
-  .popup-content h4 { margin: 0 0 0.2rem; font-size: 1rem; }
-  .popup-content .popup-meta { margin: 0 0 0.4rem; font-size: 0.82rem; color: var(--pico-muted-color); }
-  .popup-content .popup-hours { margin: 0 0 0.3rem; font-size: 0.82rem; line-height: 1.4; }
-  .popup-content .popup-note { margin: 0 0 0.55rem; font-size: 0.75rem; color: var(--pico-muted-color); }
-  .popup-content .popup-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.5rem 0.9rem;
-    border-radius: 999px;
-    background-color: var(--pico-primary);
-    color: var(--pico-primary-inverse);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-  .popup-content .popup-link:hover { background-color: var(--pico-primary-hover); }
-
-  .leaflet-popup-content-wrapper { border-radius: 10px; }
-  .leaflet-popup-content { margin: 12px 14px; }
-
-  /* Custom pin marker: plain SVG glyph, no box/background behind it */
-  .pin-icon,
-  .leaflet-div-icon.pin-icon {
-    background: transparent;
-    border: none;
-  }
-  .pin-icon svg { display: block; }
-
-  /*
-    Pico's global CSS styles any element with role="button" (which Leaflet's
-    zoom control links use) as a full padded button. Reset those links back
-    to Leaflet's own small square control look.
-  */
-  .leaflet-bar a {
-    all: unset;
-    display: block !important;
-    box-sizing: border-box !important;
-    width: 26px !important;
-    height: 26px !important;
-    line-height: 26px !important;
-    text-align: center !important;
-    cursor: pointer !important;
-    background-color: #fff !important;
-    color: #333 !important;
-    font: bold 18px 'Lucida Console', Monaco, monospace !important;
-    text-decoration: none !important;
-  }
-  .leaflet-bar a:hover { background-color: #f4f4f4 !important; }
-  .leaflet-bar a:first-child { border-radius: 4px 4px 0 0 !important; }
-  .leaflet-bar a:last-child {
-    border-radius: 0 0 4px 4px !important;
-    border-top: 1px solid #ccc !important;
-  }
-  .leaflet-bar {
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-  }
-
-  /* Leaflet makes markers keyboard-focusable; drop Pico's focus ring so no
-     stray box appears around a pin or control when it's clicked/focused. */
-  .leaflet-container a:focus,
-  .leaflet-container a:focus-visible,
-  .leaflet-marker-icon:focus,
-  .leaflet-marker-icon:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
-  }
-
-  @media (max-width: 760px) {
-    .layout { flex-direction: column; }
-    #map { flex: 0 0 55%; width: 100%; }
-    #list-panel { flex: 0 0 45%; width: 100%; border-left: none; border-top: 1px solid var(--pico-muted-border-color); }
-  }
-</style>
-</head>
-<body>
-
-<header class="app-header">
-  <h1>Lietuvos baseinai</h1>
-  <p>Žemėlapis su visais baseinais — spausk žymeklį arba sąrašo elementą, kad pamatytum informaciją.</p>
-</header>
-
-<div class="layout">
-  <div id="map"></div>
-  <aside id="list-panel">
-    <h2>Baseinų sąrašas (<span id="pool-count">0</span>)</h2>
-    <div id="pool-list"></div>
-  </aside>
-</div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="config.js"></script>
 <script>
-// ---------------------------------------------------------------------------
-// Source of truth: pool data (embedded, mirrors lietuvos_baseinai.json)
-// ---------------------------------------------------------------------------
-const pools = [
-  { "name": "Klaipėdos baseinas", "city": "Klaipėda", "address": "Dubysos g. 12, Klaipėda, LT-93231",
-    "coordinates": { "lat": 55.68876, "lng": 21.153187, "precision": "exact" },
-    "working_hours": { "monday_friday": "06:00–22:00 (narystės tipo priklausomai iki 16:00 arba 22:00)", "saturday_sunday": "bet kuriuo baseino darbo metu", "note": "Tikslus bendras darbo laikas skelbiamas svetainėje; kai kurios narystės riboja lankymąsi iki 16:00 val. darbo dienomis." },
-    "website": "https://www.klaipedosbaseinas.lt/" },
-  { "name": "Girstučio baseinas Kaune", "city": "Kaunas", "address": "Kovo 11-osios g. 26, Kaunas, LT-51349",
-    "coordinates": { "lat": 54.8770, "lng": 23.8800, "precision": "approximate_city" },
-    "working_hours": { "monday_friday": "06:00–22:00", "saturday_sunday": "09:00–21:00" },
-    "website": "https://www.girstuciobaseinas.lt/" },
-  { "name": "Kupiškio baseinas", "city": "Kupiškis", "address": "K. Šimonio g. 1A, Kupiškis, LT-40117",
-    "coordinates": { "lat": 55.8331, "lng": 24.9425, "precision": "approximate_city" },
-    "working_hours": { "monday": "12:00–20:00", "tuesday_friday": "11:00–20:00", "saturday_sunday": "10:00–19:00", "note": "Nuo birželio 24 d. iki rugpjūčio 30 d. baseinas kasmet uždaromas vasaros pertraukai." },
-    "website": "https://www.kupiskiobaseinas.lt/" },
-  { "name": "Anykščių baseinas „Bangenis“", "city": "Anykščiai", "address": "Ažupiečių g. 1A, Anykščiai, LT-29148",
-    "coordinates": { "lat": 55.522004, "lng": 25.084346, "precision": "exact" },
-    "working_hours": { "monday_friday": "13:00–22:00 (baseinas), pirtys I–IV 17:00–22:00, V 16:00–22:00", "saturday_sunday": "10:00–22:00" },
-    "website": "https://sveikatosoaze.lt/" },
-  { "name": "Jonavos baseinas", "city": "Jonava", "address": "Žeimių g. 17, Jonava, LT-55134",
-    "coordinates": { "lat": 55.0847, "lng": 24.2836, "precision": "approximate_city" },
-    "working_hours": { "monday": "13:00–21:00", "tuesday": "07:00–21:00", "wednesday": "08:00–21:00", "thursday": "07:00–21:00", "friday": "08:00–22:00", "saturday": "09:00–22:00", "sunday": "09:00–21:00", "note": "Kasmet nuo maždaug liepos vidurio iki rugpjūčio vidurio baseinas uždaromas techninei pertraukai." },
-    "website": "https://jonavosbaseinas.lt/" },
-  { "name": "Molėtų baseinas", "city": "Molėtai", "address": "Ąžuolų g. 10, Molėtai, LT-33125",
-    "coordinates": { "lat": 55.2350, "lng": 25.4100, "precision": "approximate_city" },
-    "working_hours": { "monday_friday": "07:00–21:00", "saturday_sunday": "09:00–21:00" },
-    "website": "https://www.moletubaseinas.lt/" },
-  { "name": "Lazdynų baseinas", "city": "Vilnius", "address": "Erfurto g. 13, Vilnius, LT-04220 (Lazdynų mikrorajonas)",
-    "coordinates": { "lat": 54.6748, "lng": 25.2075, "precision": "approximate_city" },
-    "working_hours": { "monday_friday": "06:00–22:00 (liepos–rugpjūčio mėn. iki 21:00)", "saturday_sunday": "08:00–21:00" },
-    "website": "https://www.lazdynubaseinas.eu/" },
-  { "name": "Fabijoniškių baseinas", "city": "Vilnius", "address": "Vėtrungių g. 45A, Vilnius (Fabijoniškių mikrorajonas)",
-    "coordinates": { "lat": 54.7420, "lng": 25.2650, "precision": "approximate_city" },
-    "working_hours": { "monday_friday": "06:00–22:00", "saturday_sunday": "08:00–21:00" },
-    "website": "https://www.fabijoniskiubaseinas.lt/" },
-  { "name": "Tichė vandens namai", "city": "Šiauliai", "address": "Latvių g. 60, Šiauliai, LT-76373",
-    "coordinates": { "lat": 55.9349, "lng": 23.3140, "precision": "approximate_city" },
-    "working_hours": { "note": "Tikslus baseino darbo laikas nerastas viešai; svetainėje nurodyta, kad darbo dienomis nuo 7:00 iki 17:00 veikia tam tikros paslaugos. Rekomenduojama tikrinti svetainėje." },
-    "website": "https://www.tichevandensnamai.lt/" },
-  { "name": "Tauragės baseinas", "city": "Tauragė", "address": "Vytauto g. 141, Tauragė, LT-72210",
-    "coordinates": { "lat": 55.2528, "lng": 22.2861, "precision": "approximate_city" },
-    "working_hours": { "monday": "13:00–21:00", "tuesday_friday": "07:00–21:00", "saturday": "09:00–21:00", "sunday": "11:00–21:00" },
-    "website": "http://www.tauragesbaseinas.lt/" },
-  { "name": "Rietavo baseinas", "city": "Rietavas", "address": "L. Ivinskio g. 5, Rietavas, LT-90311",
-    "coordinates": { "lat": 55.7167, "lng": 21.9333, "precision": "approximate_city" },
-    "working_hours": { "note": "Pilnas darbo laikas nerastas viešai; vienas šaltinis nurodo pirmadienį 16:00–21:00. Rekomenduojama skambinti +370 666 21661." },
-    "website": "https://veiklusrietavas.lt/plaukimo-baseinas/" },
-  { "name": "Palangos baseinas", "city": "Palanga", "address": "Kretingos g. 23, Palanga",
-    "coordinates": { "lat": 55.9175, "lng": 21.0686, "precision": "approximate_city" },
-    "working_hours": { "monday": "12:00–22:00", "tuesday_friday": "07:00–22:00", "saturday": "09:00–22:00", "sunday": "09:00–21:00" },
-    "website": "https://www.palangosbaseinas.lt/" },
-  { "name": "Radviliškio plaukimo baseinas", "city": "Radviliškis", "address": "V. Kudirkos g. 2, Radviliškis, LT-82177",
-    "coordinates": { "lat": 55.8075, "lng": 23.5461, "precision": "approximate_city" },
-    "working_hours": { "monday": "14:00–21:00", "tuesday_friday": "08:00–21:00", "saturday_sunday": "10:00–21:00" },
-    "website": "https://radviliskiobaseinas.lt/" },
-  { "name": "Širvintų sporto centro baseinas", "city": "Širvintos", "address": "Kalnalaukio g. 41, Širvintos",
-    "coordinates": { "lat": 55.0333, "lng": 24.9500, "precision": "approximate_city" },
-    "working_hours": { "note": "Skelbta darbo laikas apie 10:00–22:00 kasdien; tiksliai svyruoja pagal savaitės dieną (pvz. pirmad. nuo 15:00). Rekomenduojama tikrinti sirvintusportas.lt" },
-    "website": "https://sirvintusportas.lt/baseinas-3/" },
-  { "name": "Rokiškio baseinas", "city": "Rokiškis", "address": "Taikos g. 21A, Rokiškis, LT-42141",
-    "coordinates": { "lat": 55.9666, "lng": 25.5847, "precision": "approximate_city" },
-    "working_hours": { "monday": "13:00–22:00", "tuesday": "07:00–22:00", "wednesday": "08:00–22:00", "thursday": "07:00–22:00", "friday": "08:00–22:00", "saturday_sunday": "10:00–22:00" },
-    "website": "https://www.rokiskiobaseinas.lt/" },
-  { "name": "Plungės sporto arenos baseinas", "city": "Plungė", "address": "Mendeno g. 1C, Plungė",
-    "coordinates": { "lat": 55.9128, "lng": 21.8461, "precision": "approximate_city" },
-    "working_hours": { "monday": "13:00–22:00", "tuesday_friday": "06:00–22:00", "saturday_sunday": "08:00–22:00" },
-    "website": "https://plungesrc.lt/baseinas/" },
-  { "name": "Šilutės laisvalaikio ir sporto namai (baseinas)", "city": "Šilutė", "address": "Rusnės g. 10A, Šilutė, LT-99185",
-    "coordinates": { "lat": 55.3486, "lng": 21.4783, "precision": "approximate_city" },
-    "working_hours": { "monday_friday": "06:30–21:00", "saturday_sunday": "10:00–21:00" },
-    "website": "https://www.silutessportomokykla.lt/silutes-baseinas" },
-  { "name": "Baseinas Šakių JKSC", "city": "Šakiai", "address": "V. Kudirkos g. 64, Šakiai, LT-71124",
-    "coordinates": { "lat": 54.9500, "lng": 23.0500, "precision": "approximate_city" },
-    "working_hours": { "monday_friday": "08:00–21:00", "saturday_sunday": "11:00–20:00" },
-    "website": "https://sakiujksc.lt/" },
-  { "name": "Varėnos baseinas", "city": "Varėna", "address": "J. Basanavičiaus g. 2A, Varėna, LT-65174",
-    "coordinates": { "lat": 54.2167, "lng": 24.5667, "precision": "approximate_city" },
-    "working_hours": { "monday": "14:00–22:00", "tuesday_sunday": "10:00–22:00" },
-    "website": "https://baseinas.varena.lt/" },
-  { "name": "Prienų KKSC baseinas", "city": "Prienai", "address": "Pramonės g. 20, Prienai",
-    "coordinates": { "lat": 54.6333, "lng": 23.9500, "precision": "approximate_city" },
-    "working_hours": { "note": "Be pirties: I 14:00–17:00, II–IV 08:00–17:00, V 08:00–16:00. Su pirtimi: I–IV 17:00–21:00, V 06:00–21:00, VI–VII 09:00–21:00." },
-    "website": "https://www.prienusportas.lt/baseinas/" },
-  { "name": "Šilalės sporto ir laisvalaikio centras (baseinas)", "city": "Šilalė", "address": "Kovo 11-osios g. 15, Šilalė, LT-75126",
-    "coordinates": { "lat": 55.4833, "lng": 22.1833, "precision": "approximate_city" },
-    "working_hours": { "note": "Tikslus darbo laikas nerastas viešai; rekomenduojama tikrinti silalessportomokykla.lt arba skambinti (0 449) 41490." },
-    "website": "https://www.silalessportomokykla.lt/silales-baseinas" },
-  { "name": "Pasvalio baseinas", "city": "Pasvalys", "address": "Taikos g. 22, Pasvalys, LT-39184",
-    "coordinates": { "lat": 56.0608, "lng": 24.3986, "precision": "approximate_city" },
-    "working_hours": { "monday": "14:00–21:00", "tuesday_sunday": "09:00–21:00" },
-    "website": "https://www.facebook.com/@pasvalysbaseinas/" },
-  { "name": "Kretingos sporto centro baseinas", "city": "Kretinga", "address": "Savanorių g. 23A, Kretinga, LT-97111",
-    "coordinates": { "lat": 55.8867, "lng": 21.2469, "precision": "approximate_city" },
-    "working_hours": { "monday": "13:00–22:00", "tuesday_friday": "07:00–22:00", "saturday_sunday": "09:00–21:00" },
-    "website": "https://kretingasc.lt/" },
-  { "name": "Ignalinos sporto ir pramogų centras (baseinas)", "city": "Ignalina", "address": "Vasario 16-osios g. 35, Ignalina, LT-30112",
-    "coordinates": { "lat": 55.3392, "lng": 26.1667, "precision": "approximate_city" },
-    "working_hours": { "monday": "14:00–20:00", "tuesday_wednesday": "07:00–20:00", "thursday_friday": "07:00–22:00", "saturday_sunday": "11:00–22:00", "note": "Baseinas kasmet birželio–rugpjūčio mėn. uždaromas vasaros pertraukai." },
-    "website": "https://ignalina-spa.lt/kainos/baseinas-ir-pirtys/" },
-  { "name": "Ukmergės sporto centro baseinas", "city": "Ukmergė", "address": "Miškų g. 45, Ukmergė, LT-20145",
-    "coordinates": { "lat": 55.2500, "lng": 24.7500, "precision": "approximate_city" },
-    "working_hours": { "note": "Sezoninis (paprastai nuo spalio iki gegužės). Ribotas darbo laikas: pirmadieniais 06:30–07:30, antradieniais–penktadieniais 06:30–07:30 ir 17:00–21:00; pilną grafiką tikrinti sportasukmerge.lt" },
-    "website": "https://www.sportasukmerge.lt/baseinas" },
-  { "name": "Alytaus baseinas (ASRC)", "city": "Alytus", "address": "Naujoji g. 52, Alytus, LT-62381",
-    "coordinates": { "lat": 54.3833, "lng": 24.0500, "precision": "approximate_city" },
-    "working_hours": { "note": "Sezoninis (uždaromas vasarą, maždaug nuo birželio vidurio iki rudens). Sezono metu paprastai I–V 08:00–12:00 val. (papildomos vakaro/vakarinės valandos su pirtimis skelbiamos atskirai). Tikrinti asrc.lt" },
-    "website": "https://asrc.lt/paslaugos/baseinas/" },
-  { "name": "Naujosios Akmenės baseinas", "city": "Naujoji Akmenė", "address": "Žemaitijos g. 2, Naujoji Akmenė, LT-85133",
-    "coordinates": { "lat": 56.3167, "lng": 22.9000, "precision": "approximate_city" },
-    "working_hours": { "monday": "12:00–21:00", "tuesday_thursday": "10:00–21:00", "friday_sunday": "10:00–22:00" },
-    "website": "https://www.akmenesc.lt/" }
-];
+{
+const OUT=[[[26.595,55.666],[26.606,55.59],[26.595,55.568],[26.53,55.516],[26.527,55.492],[26.545,55.46],[26.498,55.428],[26.487,55.391],[26.444,55.337],[26.466,55.32],[26.527,55.308],[26.602,55.317],[26.768,55.3],[26.793,55.29],[26.8,55.273],[26.764,55.247],[26.7,55.237],[26.656,55.215],[26.602,55.121],[26.473,55.146],[26.43,55.128],[26.311,55.144],[26.264,55.139],[26.232,55.112],[26.224,55.055],[26.138,54.969],[25.98,54.943],[25.908,54.949],[25.857,54.933],[25.846,54.906],[25.782,54.869],[25.771,54.851],[25.778,54.805],[25.735,54.79],[25.72,54.766],[25.724,54.705],[25.71,54.663],[25.746,54.589],[25.742,54.569],[25.63,54.508],[25.612,54.422],[25.53,54.346],[25.53,54.32],[25.566,54.304],[25.695,54.32],[25.72,54.282],[25.738,54.283],[25.785,54.243],[25.764,54.157],[25.738,54.146],[25.692,54.148],[25.652,54.128],[25.515,54.145],[25.486,54.175],[25.53,54.195],[25.501,54.222],[25.555,54.231],[25.479,54.293],[25.458,54.298],[25.371,54.248],[25.206,54.256],[25.155,54.175],[25.072,54.133],[25.026,54.128],[24.903,54.15],[24.82,54.135],[24.817,54.109],[24.781,54.092],[24.82,54.02],[24.82,53.993],[24.788,53.969],[24.705,53.964],[24.666,53.995],[24.529,53.959],[24.378,53.886],[24.259,53.893],[24.23,53.932],[24.169,53.959],[24.046,53.93],[23.964,53.932],[23.92,53.947],[23.82,53.919],[23.787,53.929],[23.629,53.898],[23.485,53.939],[23.492,53.951],[23.463,53.973],[23.46,53.993],[23.496,54.022],[23.496,54.045],[23.463,54.135],[23.431,54.17],[23.391,54.18],[23.355,54.217],[23.316,54.236],[23.197,54.268],[23.136,54.298],[23.049,54.295],[23.031,54.31],[23.042,54.341],[23.002,54.349],[22.963,54.381],[22.837,54.401],[22.812,54.395],[22.768,54.356],[22.682,54.454],[22.682,54.57],[22.707,54.636],[22.7,54.68],[22.729,54.709],[22.725,54.724],[22.833,54.778],[22.848,54.813],[22.822,54.886],[22.75,54.91],[22.74,54.918],[22.75,54.932],[22.714,54.952],[22.635,54.959],[22.567,55.068],[22.542,55.075],[22.437,55.058],[22.25,55.07],[22.142,55.055],[22.077,55.028],[22.027,55.045],[22.005,55.094],[21.933,55.08],[21.822,55.119],[21.75,55.128],[21.645,55.182],[21.505,55.195],[21.375,55.29],[21.267,55.249],[21.264,55.285],[21.292,55.296],[21.26,55.337],[21.256,55.369],[21.184,55.345],[21.249,55.418],[21.249,55.442],[21.224,55.521],[21.199,55.538],[21.195,55.585],[21.148,55.659],[21.148,55.678],[21.073,55.746],[21.044,55.918],[21.058,55.952],[21.055,56.073],[21.192,56.085],[21.231,56.163],[21.328,56.225],[21.418,56.237],[21.595,56.308],[21.685,56.31],[22.095,56.418],[22.214,56.391],[22.513,56.396],[22.606,56.379],[22.668,56.348],[22.923,56.413],[22.956,56.402],[23.017,56.323],[23.064,56.304],[23.114,56.311],[23.164,56.342],[23.154,56.352],[23.172,56.359],[23.287,56.374],[23.481,56.33],[23.517,56.328],[23.611,56.353],[23.708,56.355],[23.726,56.328],[23.859,56.335],[23.982,56.313],[24.075,56.271],[24.14,56.257],[24.32,56.299],[24.446,56.261],[24.54,56.288],[24.68,56.377],[24.806,56.409],[24.846,56.404],[24.856,56.436],[24.871,56.443],[24.91,56.423],[24.972,56.301],[25.026,56.261],[25.072,56.198],[25.108,56.183],[25.35,56.159],[25.663,56.141],[25.695,56.088],[25.872,55.992],[26.019,55.938],[26.178,55.85],[26.278,55.744],[26.48,55.678],[26.595,55.666]],[[20.99,55.273],[20.925,55.283],[21.001,55.357],[21.084,55.497],[21.098,55.599],[21.084,55.724],[21.116,55.7],[21.13,55.656],[21.13,55.556],[21.12,55.489],[21.087,55.442],[21.105,55.421],[21.073,55.391],[21.037,55.328],[20.99,55.291],[20.99,55.273]]];
+const BASE=[
+["fabijoniskes", "Fabijoniškių baseinas", "Vilnius", "Vilnius", "Vėtrungių g. 45A", 54.737, 25.2344, 8, 1, "", 25, "https://www.fabijoniskiubaseinas.lt/"],
+["lazdynai", "Lazdynų baseinas", "Vilnius", "Vilnius", "Erfurto g. 13", 54.6778, 25.2097, 10, 1, "Also has a 25 m pool with 8 lanes", 50, "https://www.lazdynubaseinas.eu/"],
+["zirmunai", "Žirmūnų baseinas", "Vilnius", "Vilnius", "Žirmūnų g. 37", 54.7145, 25.3079, 4, 1, "", 25, "https://www.zirmunubaseinas.lt/"],
+["olimpo", "Olimpo pradžia", "Vilnius", "Vilnius", "Skroblų g. 3A", 54.6698, 25.2501, 4, 1, "", 25, "https://olimpopradzia.lt/"],
+["impuls-kareiviu", "Impuls Kareivių", "Vilnius", "Vilnius", "Kareivių g. 14", 54.7195, 25.2995, 3, 1, "Fitness club", 25, "https://plaukimas.impuls.lt/klubai/kareiviu-2/"],
+["impuls-savanoriu", "Impuls Savanorių", "Vilnius", "Vilnius", "Savanorių pr. 28", 54.6749, 25.2529, 2, 1, "Fitness club", 25, "https://plaukimas.impuls.lt/klubai/savanoriu/"],
+["forum", "Forum Palace", "Vilnius", "Vilnius", "Konstitucijos pr. 26", 54.6975, 25.2668, 3, 1, "Fitness club", 25, "https://sportoklubas.forumpalace.lt/en/"],
+["boksto", "Bokšto SPA", "Vilnius", "Vilnius", "Bokšto g. 6", 54.6806, 25.2906, 4, 1, "Spa", 25, "https://www.bokstospa.lt/en/contacts/"],
+["girstutis", "Girstučio baseinas", "Kaunas", "Kaunas", "Kovo 11-osios g. 26", 54.9067, 23.9742, 0, 1, "Also has a 25 m pool", 50, "https://www.girstuciobaseinas.lt/"],
+["silainiai", "Šilainių baseinas", "Kaunas", "Kaunas", "Baltų pr. 8", 54.9312, 23.8941, 8, 1, "", 25, "https://silainiu.baseinaskaune.lt/"],
+["panemune", "Panemunės baseinas", "Kaunas", "Kaunas", "Vaidoto g. 13", 54.8668, 23.9716, 8, 1, "", 25, "https://panemunes.baseinaskaune.lt/kainos/"],
+["vilija", "Vilijos baseinas", "Kaunas", "Kaunas", "Demokratų g. 34A", 54.9178, 23.9016, 0, 1, "", 25, "https://vilija.baseinaskaune.lt/"],
+["dainava", "Dainavos baseinas", "Kaunas", "Kaunas", "Partizanų g. 46", 54.9197, 23.9624, 6, 1, "", 25, "https://dainava.baseinaskaune.lt/"],
+["zalgiris", "Žalgirio baseinas", "Kaunas", "Kaunas", "Karaliaus Mindaugo pr. 50", 54.8909, 23.9128, 0, 1, "", 50, "https://www.zalgiriobaseinas.lt/"],
+["startas", "Sporto mokykla Startas", "Kaunas", "Kaunas", "Miško g. 3", 54.893, 23.9234, 0, 1, "", 25, "https://www.smstartas.lt/paslaugos/baseino-paslaugos-sporto-centras/"],
+["mastaiciai", "Mastaičių baseinas", "Mastaičiai", "Kaunas", "Mokslo g. 2A", 54.8255, 23.8387, 6, 1, "", 25, "https://krsportocentras.lt/darbo-laikas-ir-kainos/"],
+["jonava", "Jonavos baseinas", "Jonava", "Kaunas", "Žeimių g. 17", 55.0773, 24.2702, 0, 1, "", 25, "https://jonavosbaseinas.lt/vienkartiniu-apsilankymu-kainos"],
+["prienai", "Prienų sporto centras", "Prienai", "Kaunas", "Pramonės g. 20", 54.6478, 23.9615, 4, 1, "", 25, "https://www.prienusportas.lt/baseinas/"],
+["harmony", "Harmony Park", "Vazgaikiemis", "Kaunas", "Vazgaikiemis, Prienai district", 54.581, 23.8811, 4, 1, "Resort spa", 25, "https://www.harmonypark.lt/megaukites-vandens-teikiamais-malonumais-harmony-park/"],
+["gintaras", "Gintaro sporto centras", "Klaipėda", "Klaipėda", "S. Daukanto g. 31", 55.717, 21.1323, 5, 1, "", 25, "https://gintarobaseinas.lt/page/paslaugos-lankytojams"],
+["klaipeda", "Klaipėdos baseinas", "Klaipėda", "Klaipėda", "Dubysos g. 12", 55.6886, 21.1528, 10, 1, "", 50, "https://www.klaipedosbaseinas.lt/kainos/vienkartiniu-apsilankymu-kainos/"],
+["impuls-klaipeda", "Impuls Klaipėda", "Klaipėda", "Klaipėda", "Liepų g. 53A", 55.7174, 21.1466, 5, 1, "Fitness club", 25, "https://plaukimas.impuls.lt/klubai/klaipedos-2/"],
+["gargzdai", "Gargždų baseinas", "Gargždai", "Klaipėda", "Dariaus ir Girėno g. 4", 55.7106, 21.3827, 4, 1, "", 25, "https://gargzdudsc.lt/"],
+["palanga", "Palangos baseinas", "Palanga", "Klaipėda", "Kretingos g. 23", 55.9162, 21.0753, 8, 1, "", 25, "https://www.palangosbaseinas.lt/"],
+["kretinga", "Kretingos sporto centras", "Kretinga", "Klaipėda", "Savanorių g. 23A", 55.8935, 21.2533, 0, 1, "", 25, "https://kretingasc.lt/"],
+["silute", "Šilutės baseinas", "Šilutė", "Klaipėda", "Rusnės g. 10A", 55.3375, 21.458, 4, 1, "", 25, "https://www.silutessportomokykla.lt/silutes-baseinas"],
+["delfinas-ezero", "Delfinas, Ežero g.", "Šiauliai", "Šiauliai", "Ežero g. 11A", 55.9245, 23.3202, 6, 1, "", 25, "https://pcdelfinas.lt/naujienos"],
+["delfinas-dainu", "Delfinas, Dainų g.", "Šiauliai", "Šiauliai", "Dainų g. 33A", 55.9177, 23.2622, 6, 1, "", 25, "https://pcdelfinas.lt/naujienos"],
+["tiche", "Tichė vandens namai", "Šiauliai", "Šiauliai", "Latvių g. 60", 55.9057, 23.2852, 3, 1, "", 25, "https://www.tichevandensnamai.lt/"],
+["radviliskis", "Radviliškio baseinas", "Radviliškis", "Šiauliai", "V. Kudirkos g. 2", 55.8096, 23.5456, 6, 1, "", 25, "https://radviliskiobaseinas.lt/kainorastis"],
+["akmene", "Akmenės rajono sporto centras", "Naujoji Akmenė", "Šiauliai", "Žemaitijos g. 2", 56.3198, 22.8723, 2, 1, "", 25, "https://www.akmenesc.lt/"],
+["impuls-panevezys", "Impuls Panevėžys", "Panevėžys", "Panevėžys", "Parko g. 14", 55.734, 24.3376, 4, 1, "Fitness club", 25, "https://plaukimas.impuls.lt/klubai/panevezio/"],
+["pasvalys", "Pasvalio sporto mokykla", "Pasvalys", "Panevėžys", "Taikos g. 22", 56.0616, 24.4137, 0, 1, "", 25, "https://mokykla.pasvaliosm.lt/en/"],
+["kupiskis", "Kupiškio baseinas", "Kupiškis", "Panevėžys", "K. Šimonio g.", 55.8342, 24.9892, 4, 1, "", 25, "https://www.kupiskiobaseinas.lt/"],
+["rokiskis", "Rokiškio baseinas", "Rokiškis", "Panevėžys", "Taikos g. 21A", 55.95, 25.5792, 4, 1, "", 25, "https://www.rokiskiobaseinas.lt/en/"],
+["utena", "Utenos baseinas", "Utena", "Utena", "Taikos g. 44", 55.5068, 25.5853, 6, 1, "", 25, "https://utenosdsc.lt/baseinas/"],
+["anyksciai", "Bangenis", "Anykščiai", "Utena", "Ažupiečių g. 1A", 55.522, 25.0842, 6, 1, "", 25, "https://sveikatosoaze.lt/paslaugu-kainos/vienkartiniu-bilietu-kainos/"],
+["moletai", "Molėtų baseinas", "Molėtai", "Utena", "Ąžuolų g. 10", 55.226, 25.4188, 4, 1, "", 25, "https://www.moletubaseinas.lt/"],
+["visaginas", "Visagino sporto kompleksas", "Visaginas", "Utena", "Vilties g. 5A", 55.6014, 26.4271, 0, 1, "25 m according to visitor reviews", 25, "https://www.visitvisaginas.lt/produktas/pamatyk-ir-patirk/baseinai-ir-pirtys-visagine/"],
+["elektrenai", "Elektrėnų baseinas", "Elektrėnai", "Vilnius", "P. Noreikos g. 2", 54.7837, 24.6657, 8, 1, "Reopened in October 2026 after reconstruction", 50, "https://www.esportocentras.lt/"],
+["ukmerge", "Ukmergės baseinas", "Ukmergė", "Vilnius", "Miškų g. 45", 55.2389, 24.7896, 4, 1, "", 25, "https://www.sportasukmerge.lt/baseinas"],
+["druskininkai", "LSC Druskininkai", "Druskininkai", "Alytus", "M. K. Čiurlionio g. 115A", 54.0005, 24.0001, 8, 1, "National sports centre; ask about public hours", 25, "https://lscentras.lt/"],
+["alytus", "Alytaus sporto centro baseinas", "Alytus", "Alytus", "Naujoji g. 52", 54.4043, 24.0228, 8, 1, "", 50, "https://alytaussportas.lt/paslaugos/baseinas/"],
+["varena", "Varėnos sporto centras", "Varėna", "Alytus", "J. Basanavičiaus g. 2A", 54.2121, 24.5613, 4, 1, "", 25, "https://baseinas.varena.lt/"],
+["sakiai", "Šakių jaunimo kūrybos ir sporto centras", "Šakiai", "Marijampolė", "V. Kudirkos g. 64", 54.9541, 23.0384, 0, 1, "", 25, "https://sakiujksc.lt/baseino-darbo-laikas/"],
+["taurage", "Tauragės baseinas", "Tauragė", "Tauragė", "Vytauto g. 141", 55.2613, 22.2755, 0, 1, "", 25, "https://www.tauragesbaseinas.lt/darbo-laikas/baseino-darbo-laikas/"],
+["silale", "Šilalės baseinas", "Šilalė", "Tauragė", "Kovo 11-osios g. 15", 55.4872, 22.1833, 4, 1, "", 25, "https://www.silalessportomokykla.lt/silales-baseinas/kainorastis"],
+["plunge", "Plungės baseinas", "Plungė", "Telšiai", "Mendeno g. 1C", 55.8995, 21.8313, 4, 1, "", 25, "https://plungesrc.lt/taisykles/"],
+["mazeikiai", "Mažeikių sporto mokykla", "Mažeikiai", "Telšiai", "Pavenčių g. 15", 56.3009, 22.3308, 4, 1, "", 25, "https://mazeikiusportomokykla.lt/category/baseinas/"],
+["sirvintos", "Širvintų sporto centras", "Širvintos", "Vilnius", "Kalnalaukio g. 41", 55.0476, 24.9566, 4, 1, "", 25, "https://sirvintusportas.lt/kontaktai/"],
+["ignalina", "Ignalinos sporto ir pramogų centras", "Ignalina", "Utena", "Vasario 16-osios g. 35", 55.3426, 26.1553, 0, 0, "", 25, "https://ignalina-spa.lt/"],
+["marijampole-m", "Marijampolės baseinas, Mokolų g.", "Marijampolė", "Marijampolė", "Mokolų g. 61", 54.5646, 23.3382, 3, 1, "", 25, "https://marijampolessportocentras.lt/marijampoles-baseinai/"],
+["marijampole-j", "Marijampolės baseinas, Jaunimo g.", "Marijampolė", "Marijampolė", "Jaunimo g. 8", 54.5626, 23.3582, 0, 0, "", 25, "https://marijampolessportocentras.lt/marijampoles-baseinai/"],
+["pakruojis", "Pakruojo sporto centras", "Pakruojis", "Šiauliai", "Statybininkų g. 3", 55.9786, 23.8615, 0, 0, "", 25, "https://www.pakruojosportas.lt/paslaugos/"]
+].map(([id,name,city,county,addr,lat,lng,lanes,ok,note,len,web])=>({id,name,city,county,addr,lat,lng,lanes,ok:!!ok,note,len,web}));
+const $=i=>document.getElementById(i),N=[1,2,3],NS='http://www.w3.org/2000/svg';
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const a in p)a in e&&a!=='list'?e[a]=p[a]:e.setAttribute(a,p[a]);e.append(...k);return e};
+const sv=(t,p={},...k)=>{const e=document.createElementNS(NS,t);for(const a in p)e.setAttribute(a,p[a]);e.append(...k);return e};
+const S={visits:new Map,prices:new Map,confirmed:new Map,custom:new Map,people:new Map};
+let db=null,ready=new Set,sel=null,rows=new Map,pools=BASE,locked=true;
+const euro=n=>'€'+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const pname=n=>{const v=S.people.get('p'+n)?.name;return typeof v==='string'&&v.trim()?v.trim():['Edita','Žilvinas','Giedrius'][n-1]};
+const key=(p,n)=>p.id+':'+n,been=(p,n)=>S.visits.has(key(p,n)),cnt=p=>N.filter(n=>been(p,n)).length;
+const counted=p=>p.ok||S.confirmed.has(p.id);
+const price=p=>{const v=S.prices.get(p.id)?.eur;return typeof v==='number'&&isFinite(v)?v:null};
+const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''};
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-// Compact Lithuanian day-range labels using roman numerals (I=Pirmadienis ... VII=Sekmadienis)
-const DAY_ROMAN = {
-  monday: "I", tuesday: "II", wednesday: "III",
-  thursday: "IV", friday: "V", saturday: "VI", sunday: "VII"
-};
-
-function formatHoursKeyShort(key) {
-  const romans = key.split("_").map(p => DAY_ROMAN[p] || p);
-  return romans.length > 1 ? `${romans[0]}–${romans[romans.length - 1]}` : romans[0];
+/* saving */
+const chain=new Map;
+function save(col,id,data){
+  if(!db)return;
+  const k=col+'/'+id,run=()=>data?db.doc(k).set(data):db.doc(k).delete();
+  const p=(chain.get(k)||Promise.resolve()).then(run).then(()=>say(''),e=>{say(e?.code==='invalid_argument'?'Not saved. Please try again.':'Not saved. Check your connection and try again.');paint()});
+  chain.set(k,p);
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+/* lanes */
+const swimmer=n=>`<svg viewBox="0 0 124 62" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3" opacity=".75"><path d="M2 20q8-5 15 0M0 32h14M2 44q8 5 15 0"/></g><g stroke="#8f4f33" stroke-linecap="round" stroke-width="7" fill="none"><path d="M46 27 22 23M46 35 20 40"/><path d="M76 22q8-14 24-14"/><path d="M74 40q-10 14-24 15"/></g><path d="M42 24q20-9 38-4 8 11 0 22-18 5-38-4-4-7 0-14z" fill="#a9623f"/><path d="M42 24q8-4 16-5v24q-8-1-16-5-4-7 0-14z" fill="var(--c)"/><circle cx="91" cy="31" r="12.5" fill="var(--c)"/><path d="M84 21a12.500 12.500 0 0 1 17 3q-9-1-17-3z" fill="#fff" opacity=".55"/><path d="M100 8h9" stroke="#a9623f" stroke-width="7" stroke-linecap="round"/></svg>`;
+for(const n of N){
+  const i=el('input',{type:'text',maxLength:24,ariaLabel:'Name in lane '+n,disabled:true});i.dataset.n=n;
+  i.onchange=()=>{const v=i.value.trim();save('people','p'+n,v?{name:v}:null)};
+  i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+  const r=el('div',{className:'run'}),w=el('div',{className:'sw'});w.innerHTML=swimmer(n);r.append(w);
+  $('lanes').append(el('div',{className:'lane c'+n},el('div',{className:'deck'},i,el('span')),r));
 }
 
-function popupHtml(pool) {
-  const entries = Object.entries(pool.working_hours || {});
-  const dayLine = entries
-    .filter(([k]) => k !== "note")
-    .map(([k, v]) => `${formatHoursKeyShort(k)} ${v}`)
-    .join(" · ");
-  const note = entries.find(([k]) => k === "note");
-
-  return `
-    <div class="popup-content">
-      <h4>${escapeHtml(pool.name)}</h4>
-      <p class="popup-meta">${escapeHtml(pool.city)}</p>
-      ${dayLine ? `<p class="popup-hours">${escapeHtml(dayLine)}</p>` : ""}
-      ${note ? `<p class="popup-note">${escapeHtml(note[1])}</p>` : ""}
-      ${pool.website ? `<a class="popup-link" href="${escapeHtml(pool.website)}" target="_blank" rel="noopener">Atverti svetainę ↗</a>` : ""}
-    </div>
-  `;
+/* rows */
+function makeRow(p){
+  const tr=el('tr'),nm=el('button',{className:'nm',type:'button'},p.name);nm.onclick=()=>{pick(p);$('map').scrollIntoView({block:'center'})};
+  const geo=p.lat.toFixed(4)+', '+p.lng.toFixed(4),href='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng;
+  const link=()=>el('a',{href,target:'_blank',rel:'noopener'},geo);
+  const cell=el('td',{className:'nmc'},nm,el('span',{className:'sub'},[p.city,p.addr,p.ok?p.len+' m':'',p.lanes?p.lanes+' lanes':''].filter(Boolean).join(' · ')));
+  if(p.note)cell.append(el('span',{className:'sub'},p.note));
+  const cl=el('span',{className:'cl'},link()),ls=el('span',{className:'links'});if(p.web)ls.append(el('a',{href:p.web,target:'_blank',rel:'noopener',ariaLabel:'Website of '+p.name},'Website'));ls.append(cl);cell.append(ls);
+  const conf=el('button',{type:'button',className:'btn sm'},'Length not confirmed. Count it');conf.onclick=()=>save('confirmed',p.id,{ok:true});
+  if(!p.ok)cell.append(conf);
+  if(p.mine){const d=el('button',{type:'button',className:'btn q sm'},'Remove');let a=0;d.onclick=()=>{if(!a){a=1;d.textContent='Tap again to remove';setTimeout(()=>{a=0;d.textContent='Remove'},4000);return}for(const n of N)if(been(p,n))save('visits',key(p,n),null);if(price(p)!=null)save('prices',p.id,null);save('custom',p.id,null)};cell.append(d)}
+  const ck=N.map(n=>{const c=el('input',{type:'checkbox',className:'c'+n});c.onchange=()=>save('visits',key(p,n),c.checked?{on:today()}:null);return c});
+  const pr=el('input',{type:'text',inputMode:'decimal',ariaLabel:'Ticket price per person in euros, '+p.name,autocomplete:'off'});
+  pr.onchange=()=>{const s=pr.value.trim().replace('€','').replace(',','.');if(!s)return save('prices',p.id,null);const v=Math.round(+s*100)/100;if(!(v>=0&&v<=500)){say('Enter the price of '+p.name+' as a number, such as 6.50.');return paint()}save('prices',p.id,{eur:v})};
+  pr.onkeydown=e=>{if(e.key==='Enter')pr.blur()};
+  tr.append(cell,el('td',{className:'co'},link()),...ck.map(c=>el('td',{className:'ck'},c)),el('td',{className:'pr'},el('span',{className:'eur'},pr)));
+  return{p,tr,ck,pr,conf};
 }
-
-// ---------------------------------------------------------------------------
-// Map setup
-// ---------------------------------------------------------------------------
-const map = L.map("map").setView([55.3, 23.9], 7);
-
-L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
-
-// Plain SVG pin, no background box — color is swapped to highlight the active pool.
-const PIN_COLOR_DEFAULT = "#2563eb";
-const PIN_COLOR_ACTIVE = "#e63946";
-
-function pinIcon(color) {
-  const svg = `
-    <svg width="28" height="40" viewBox="0 0 28 40" xmlns="http://www.w3.org/2000/svg">
-      <path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 26 14 26s14-15.5 14-26c0-7.7-6.3-14-14-14z"
-            fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
-      <circle cx="14" cy="14" r="5.5" fill="#ffffff"/>
-    </svg>`;
-  return L.divIcon({
-    className: "pin-icon",
-    html: svg,
-    iconSize: [28, 40],
-    iconAnchor: [14, 40],
-    popupAnchor: [0, -36]
-  });
+function syncPools(){
+  const mine=[...S.custom].filter(([,d])=>typeof d.name==='string'&&Number.isFinite(d.lat)&&Number.isFinite(d.lng)).map(([id,d])=>({id,name:d.name,city:String(d.city||''),county:'Added by us',addr:String(d.addr||''),lat:d.lat,lng:d.lng,lanes:+d.lanes||0,ok:true,note:'',len:d.len===50?50:25,web:/^https:\/\//.test(d.web||'')?d.web:'',mine:true}));
+  pools=BASE.concat(mine);
+  for(const[id,r]of rows)if(!pools.some(p=>p.id===id)){r.tr.remove();rows.delete(id)}
+  let add=false;for(const p of pools)if(!rows.has(p.id)){rows.set(p.id,makeRow(p));add=true}
+  if(add)arrange();
 }
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function arrange(){
+  const s=$('sort').value,az=(a,b)=>a.city.localeCompare(b.city,'lt')||a.name.localeCompare(b.name,'lt');
+  const f={city:az,county:(a,b)=>a.county.localeCompare(b.county,'lt')||az(a,b),least:(a,b)=>counted(b)-counted(a)||cnt(a)-cnt(b)||az(a,b),price:(a,b)=>(price(b)??-1)-(price(a)??-1)||az(a,b)}[s];
+  $('tb').append(...[...pools].sort(f).map(p=>rows.get(p.id).tr));filter();
+}
+function filter(){
+  const q=fold($('q').value.trim()),w=$('show').value;let k=0;
+  for(const{p,tr}of rows.values()){const c=cnt(p),v=w==='all'||w==='none'&&!c&&counted(p)||w==='done'&&c===3||w==='conf'&&!counted(p)||w==='long'&&p.len===50||w[0]==='m'&&counted(p)&&!been(p,+w[1]);
+    tr.hidden=!(v&&fold(p.name+' '+p.city+' '+p.county+' '+p.addr).includes(q));k+=!tr.hidden}
+  $('cnt').textContent=k?k+' shown':'Nothing matches';
+}
+/* map */
+let spots=[];
+function drawMap(){
+  const m=$('map'),W=m.clientWidth;if(!W)return;
+  const k=Math.cos(55.2*Math.PI/180),x0=20.85,x1=26.9,y1=56.5,y0=53.85,sc=W/((x1-x0)*k),H=Math.round((y1-y0)*sc),X=l=>(l-x0)*k*sc,Y=l=>(y1-l)*sc,R=W<480?7:W<700?9:11;
+  m.setAttribute('viewBox',`0 0 ${W} ${H}`);m.style.height=H+'px';m.replaceChildren();
+  m.append(sv('path',{class:'land',d:OUT.map(r=>'M'+r.map(c=>X(c[0]).toFixed(1)+' '+Y(c[1]).toFixed(1)).join('L')+'Z').join('')}));
+  spots=pools.map(p=>({p,r:p.len===50?R*1.4:R,x:X(p.lng),y:Y(p.lat),hx:X(p.lng),hy:Y(p.lat)}));
+  for(let t=0;t<160;t++){for(const s of spots){s.x+=(s.hx-s.x)*.04;s.y+=(s.hy-s.y)*.04}
+    for(let i=0;i<spots.length;i++)for(let j=i+1;j<spots.length;j++){const a=spots[i],b=spots[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),g=a.r+b.r+3;if(d<g){if(d<.01){dx=.1*(i-j);dy=.1;d=Math.hypot(dx,dy)}const u=(g-d)/2/d;a.x-=dx*u;a.y-=dy*u;b.x+=dx*u;b.y+=dy*u}}
+    for(const s of spots){s.x=Math.max(s.r+3,Math.min(W-s.r-3,s.x));s.y=Math.max(s.r+3,Math.min(H-s.r-3,s.y))}}
+  const names=['Vilnius','Kaunas','Klaipėda','Šiauliai','Panevėžys'].concat(W>560?['Utena','Druskininkai','Tauragė','Mažeikiai','Visaginas','Rokiškis','Marijampolė']:[]);
+  const labels=[];
+  for(const c of names){const g=spots.filter(s=>s.p.city===c);if(!g.length)continue;const cx=g.reduce((a,s)=>a+s.x,0)/g.length,hw=c.length*3.8,opt=[Math.max(...g.map(s=>s.y+s.r))+14,Math.min(...g.map(s=>s.y-s.r))-6];
+    const x=Math.max(hw+2,Math.min(W-hw-2,cx)),hit=y=>spots.filter(s=>Math.abs(s.x-x)<hw+R&&Math.abs(s.y-(y-4))<R+7).length;const y=hit(opt[0])<=hit(opt[1])?opt[0]:opt[1];labels.push([c,x,y])}
+  for(const s of spots){
+    const R=s.r,a=N.map(n=>{const q=i=>{const t=(-90+120*i)*Math.PI/180;return((R-1.500)*Math.cos(t)).toFixed(2)+' '+((R-1.5)*Math.sin(t)).toFixed(2)};return sv('path',{d:`M0 0L${q(n-1)}A${R-1.5} ${R-1.5} 0 0 1 ${q(n)}Z`,class:'c'+n,fill:'none'})});
+    const g=sv('g',{class:'dot',transform:`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`,tabindex:0,role:'button'},sv('title'),sv('circle',{r:R+4,fill:'transparent'}),sv('circle',{class:'rim',r:R}),...a);
+    g.onclick=()=>pick(s.p);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(s.p)}};s.g=g;s.a=a;m.append(g)}
+  for(const[c,x,y]of labels){const t=sv('text',{x,y});t.textContent=c;m.append(t)}
+  paintMap();
+}
+function paintMap(){for(const{p,g,a}of spots){if(!g)continue;const l=p.name+', '+p.city+': '+(cnt(p)?N.filter(n=>been(p,n)).map(pname).join(', '):'nobody yet');g.firstChild.textContent=l;g.setAttribute('aria-label',l);g.classList.toggle('un',!counted(p));g.classList.toggle('sel',sel===p.id);a.forEach((e,i)=>e.setAttribute('fill',been(p,i+1)?'var(--c)':'none'))}}
+function pick(p){sel=p.id;paintPick();paintMap()}
+function paintPick(){
+  const p=pools.find(x=>x.id===sel),b=$('pick');b.replaceChildren();$('goto').hidden=!p;
+  if(!p){b.append(el('p',{},'Each dot is a pool, and the bigger ones are 50 m. A dot fills with a colour for every swimmer who has been. Dots in busy cities are nudged apart.'));return}
+  const who=N.filter(n=>been(p,n)).map(n=>{const d=nice(S.visits.get(key(p,n)).on);return pname(n)+(d?' ('+d+')':'')}),e=price(p);
+  b.append(el('b',{},p.name),el('p',{},p.city+(p.ok?' · '+p.len+' m':'')+(e!=null?' · '+euro(e):'')+' · '+(counted(p)?who.length?who.join(', '):'nobody yet':'length not confirmed')));if(p.web)b.append(el('a',{href:p.web,target:'_blank',rel:'noopener',style:'color:inherit;font-weight:650;display:inline-block;padding-block:6px'},'Website'));
+}
+$('goto').onclick=()=>{const r=rows.get(sel);if(!r)return;if(r.tr.hidden){$('q').value='';$('show').value='all';filter()}r.tr.scrollIntoView({block:'center'});r.tr.classList.add('flash');setTimeout(()=>r.tr.classList.remove('flash'),1800)};
+$('dice').onclick=()=>{const ok=pools.filter(p=>counted(p)&&p.id!==sel),m=Math.min(...ok.map(cnt)),c=ok.filter(p=>cnt(p)===m);if(c.length)pick(c[Math.floor(Math.random()*c.length)])};
 
-const markers = [];
-let activeIndex = null;
+/* paint */
+function paint(){
+  syncPools();
+  const on=pools.filter(counted),T=on.length;
+  document.querySelectorAll('.lane').forEach((l,i)=>{const n=i+1,k=on.filter(p=>been(p,n)).length,inp=l.querySelector('input');if(document.activeElement!==inp)inp.value=pname(n);inp.disabled=locked;l.querySelector('span').textContent=k+' of '+T+' pools';l.querySelector('.sw').style.setProperty('--p',T?k/T:0)});
+  document.querySelectorAll('[data-h]').forEach(h=>h.textContent=pname(+h.dataset.h));
+  for(const{p,tr,ck,pr,conf}of rows.values()){
+    ck.forEach((c,i)=>{c.checked=been(p,i+1);c.disabled=locked||!counted(p);c.setAttribute('aria-label',pname(i+1)+' visited '+p.name);const d=S.visits.get(key(p,i+1))?.on;c.title=d?nice(d):'';c.parentNode.dataset.n=pname(i+1)});
+    if(document.activeElement!==pr){const e=price(p);pr.value=e==null?'':e.toFixed(2)}pr.disabled=locked;conf.hidden=counted(p);conf.disabled=locked;tr.classList.toggle('full',cnt(p)===3)}
+  const sh=$('show'),v=sh.value,opts=[['all','All pools'],['none','Nobody has been'],...N.map(n=>['m'+n,'Left for '+pname(n)]),['done','Done by all three'],['long','50 m pools'],['conf','Length not confirmed']];
+  if(document.activeElement!==sh){sh.replaceChildren(...opts.map(([a,b])=>el('option',{value:a},b)));sh.value=v||'all'}
+  /* figures */
+  const any=on.filter(p=>cnt(p)).length,all=on.filter(p=>cnt(p)===3).length,pd=pools.filter(p=>price(p)!=null),paid=n=>pd.reduce((a,p)=>a+(been(p,n)?price(p):0),0),tot=N.reduce((a,n)=>a+paid(n),0);
+  $('figs').replaceChildren(...[[any+' / '+T,'pools with at least one visit'],[all,'done by all three'],[euro(tot),'spent on tickets together'],[pd.length?euro(Math.round(pd.reduce((a,p)=>a+price(p),0)/pd.length*100)/100):'–','average ticket']].map(([b,s])=>el('div',{},el('b',{},String(b)),el('span',{},s))));
+  const by=new Map;for(const p of on)by.set(p.county,[...(by.get(p.county)||[]),p]);
+  $('cty').replaceChildren(el('h3',{},'By county, one tile per pool'),...[...by].sort((a,b)=>b[1].length-a[1].length).map(([c,l])=>el('div',{},el('span',{},c),el('div',{className:'tiles',role:'img',ariaLabel:l.filter(cnt).length+' of '+l.length+' visited'},...l.map(p=>{const t=el('span',{className:'tile',title:p.name});N.forEach(n=>{const s=el('span',{className:'c'+n});if(been(p,n))s.style.background='var(--c)';t.append(s)});return t})))));
+  const C=$('cost');C.replaceChildren();
+  if(!pd.length)C.append(el('p',{style:'margin-top:10px;max-width:60ch'},'No prices yet. Enter a ticket price beside a pool, and this section compares pools and adds up what each of you has spent.'));
+  else{const s=[...pd].sort((a,b)=>price(a)-price(b)),mx=price(s[s.length-1])||1;
+    C.append(el('div',{className:'each'},...N.map(n=>el('span',{className:'c'+n},el('b',{},euro(paid(n))),pname(n)))),el('div',{className:'bars'},...s.map(p=>{const i=el('i',{},euro(price(p)));i.style.setProperty('--w',price(p)/mx);return el('div',{className:'bar'},el('span',{},p.name+', '+p.city),i)})),el('p',{className:'note'},'Cheapest first. Totals count one ticket for each ticked visit to a pool with a price.'))}
+  if(spots.length!==pools.length||spots.some((s,i)=>s.p.id!==pools[i].id))drawMap();else paintMap();
+  paintPick();
+}
+$('q').oninput=filter;$('show').onchange=filter;$('sort').onchange=arrange;
+$('add').onsubmit=e=>{e.preventDefault();const E=t=>{$('a-err').textContent=t;$('a-err').hidden=!t};
+  if(locked)return E('The list has not loaded yet, so nothing was added.');
+  const m=/^\s*(\d+\.\d+)\s*[,; ]\s*(\d+\.\d+)\s*$/.exec($('a-geo').value),lat=m&&+m[1],lng=m&&+m[2];
+  if(!m||lat<53.85||lat>56.5||lng<20.85||lng>26.9)return E('Enter coordinates inside Lithuania, latitude first, such as 54.6872, 25.2797.');
+  let site=$('a-web').value.trim();if(site&&!/^https?:\/\//.test(site))site='https://'+site;site=site.replace(/^http:/,'https:');
+  E('');save('custom','x'+Date.now().toString(36),{name:$('a-name').value.trim(),city:$('a-city').value.trim(),addr:$('a-addr').value.trim(),lat,lng,lanes:parseInt($('a-lanes').value)||0,len:+$('a-len').value,web:site});e.target.reset()};
+paint();
+const ro=new ResizeObserver(()=>{if(Math.abs((+$('map').getAttribute('viewBox')?.split(' ')[2]||0)-$('map').clientWidth)>1)drawMap()});ro.observe($('map'));
 
-function setActive(index) {
-  if (activeIndex !== null) {
-    const prevItem = document.querySelector(`.pool-item[data-index="${activeIndex}"]`);
-    if (prevItem) prevItem.classList.remove("active");
-    markers[activeIndex].setIcon(pinIcon(PIN_COLOR_DEFAULT));
+/* shared data: Google Sheet through Apps Script, see README.md */
+async function connect(){
+  const URL_=String(window.SHEET_URL||'').trim(),COLS=Object.keys(S),mem={};
+  const ls={get(k){try{return JSON.parse(localStorage.getItem('pools.'+k))??mem[k]}catch{return mem[k]}},set(k,v){mem[k]=v;try{localStorage.setItem('pools.'+k,JSON.stringify(v))}catch{}}};
+  const mode=URL_?'':'demo.',subs=[];
+  let state=ls.get(mode+'state')||null,queue=ls.get(mode+'queue')||[],pin=ls.get('pin')||'',busy=false,again=false,last=0;
+  const note=t=>{$('sync').textContent=t};
+  const label=(c,id)=>{const[p,n]=id.split(':'),q=pools.find(x=>x.id===p);return(q?q.name+', '+q.city:'')+(c==='visits'?' / '+pname(+n):'')};
+  /* what the page shows: the sheet plus changes still waiting to be sent */
+  const view=c=>{const m={...(state?.[c]||{})};for(const o of queue)if(o.c===c){if(o.data)m[o.id]=o.data;else delete m[o.id]}return m};
+  const emit=()=>subs.forEach(({c,f})=>{const m=view(c);f({docs:Object.keys(m).map(id=>({id,data:()=>m[id]})),metadata:{fromCache:false}})});
+  async function call(ops){
+    const ac=new AbortController,t=setTimeout(()=>ac.abort(),30000);
+    try{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pin,ops}),signal:ac.signal});return await r.json()}finally{clearTimeout(t)}
   }
-  activeIndex = index;
-  markers[index].setIcon(pinIcon(PIN_COLOR_ACTIVE));
-  const item = document.querySelector(`.pool-item[data-index="${index}"]`);
-  if (item) {
-    item.classList.add("active");
-    item.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  async function sync(){
+    if(busy){again=true;return}
+    busy=true;let out='offline';const sent=queue.slice(0,200);
+    if(sent.length)note('Saving…');
+    try{
+      const r=await call(sent);
+      if(r.ok){state=r.state;queue=queue.slice(sent.length);ls.set('state',state);ls.set('queue',queue);last=Date.now();out='ok';emit()}else out=r.error||'server';
+    }catch{}
+    busy=false;
+    const w=queue.length;
+    note(out==='ok'?(w?'Saving…':'Saved to the Google Sheet'):w?w+(w===1?' change is':' changes are')+' kept on this device and will be sent when the sheet answers.':'Cannot reach the Google Sheet. Showing the last copy.');
+    if(out==='wrong_pin')ask('That PIN was not accepted. Try again.');
+    if(out==='pin_not_set')ask('The script still has its starting PIN. Set your own in Code.gs and deploy a new version.');
+    if(out==='ok'&&(again||w)){again=false;sync()}else again=false;
+    return out;
   }
+  const ask=t=>{if(t)$('pinmsg').textContent=t;$('join').hidden=false};
+  let start;const opened=new Promise(r=>start=r);
+  const push=(c,id,data)=>{queue=queue.concat({c,id,data,label:label(c,id)});
+    if(!URL_){state=Object.fromEntries(COLS.map(k=>[k,view(k)]));queue=[];ls.set('demo.state',state)}else{ls.set('queue',queue);sync()}
+    emit()};
+  $('pinform').onsubmit=async e=>{e.preventDefault();pin=$('pin').value.trim();const b=e.target.querySelector('button');b.disabled=true;$('pinmsg').textContent='Checking…';
+    const o=await sync();b.disabled=false;
+    if(o==='ok'){ls.set('pin',pin);$('join').hidden=true;$('pin').value='';start()}else if(o!=='wrong_pin'&&o!=='pin_not_set')$('pinmsg').textContent='The Google Sheet did not answer. Check the address in config.js and your connection, then try again.'};
+  if(!URL_){note('Not linked to a Google Sheet yet, so ticks stay in this browser only.');start()}
+  else{
+    if(pin&&state){start();sync()}
+    else if(pin)sync().then(o=>o==='ok'?start():ask());
+    else ask();
+    setInterval(()=>{if(pin&&$('join').hidden&&!document.hidden&&Date.now()-last>15000)sync()},20000);
+    addEventListener('online',()=>pin&&sync());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pin&&$('join').hidden)sync()});
+  }
+  await opened;
+  return{doc(k){const i=k.indexOf('/'),c=k.slice(0,i),id=k.slice(i+1);return{set:async d=>push(c,id,d),delete:async()=>push(c,id,null)}},
+    collection:c=>({limit(){return this},onSnapshot(f){subs.push({c,f});if(subs.length===COLS.length)emit()}})};
 }
-
-pools.forEach((pool, index) => {
-  const marker = L.marker([pool.coordinates.lat, pool.coordinates.lng], { icon: pinIcon(PIN_COLOR_DEFAULT) }).addTo(map);
-  marker.bindPopup(popupHtml(pool), { autoPan: false, minWidth: 200, maxWidth: 240 });
-  marker.on("click", () => setActive(index));
-  markers.push(marker);
-});
-
-// ---------------------------------------------------------------------------
-// List panel
-// ---------------------------------------------------------------------------
-const listEl = document.getElementById("pool-list");
-document.getElementById("pool-count").textContent = pools.length;
-
-pools.forEach((pool, index) => {
-  const item = document.createElement("div");
-  item.className = "pool-item";
-  item.dataset.index = index;
-  item.innerHTML = `<strong>${escapeHtml(pool.name)}</strong><span class="pool-city">${escapeHtml(pool.city)}</span>`;
-  item.addEventListener("click", () => {
-    const marker = markers[index];
-    setActive(index);
-    marker.openPopup();
-  });
-  listEl.appendChild(item);
-});
+(async()=>{
+  db=await connect();
+  const cols=Object.keys(S),tm=setTimeout(()=>say('Still loading your ticks and prices. They will appear here once the connection answers.'),10000);
+  for(const c of cols)db.collection(c).limit(1000).onSnapshot(s=>{
+    S[c]=new Map(s.docs.map(d=>[d.id,d.data()]));
+    if(!s.metadata.fromCache&&!ready.has(c)){ready.add(c);if(ready.size===cols.length){clearTimeout(tm);say('');locked=false}}
+    paint();
+  },()=>{clearTimeout(tm);locked=true;say('The connection to your saved ticks was lost. Reopen the page to continue.');paint()});
+})();
+}
 </script>
-
-</body>
-</html>
+</body></html>
