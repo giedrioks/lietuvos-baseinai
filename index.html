@@ -94,6 +94,13 @@ form{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-i
 form .w{grid-column:span 2}
 .note{font-size:15px;color:var(--mute);max-width:75ch;margin-top:20px}
 /* prices */
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 32px;margin-top:20px}.sum b{display:block;font-size:clamp(26px,4.6vw,50px);line-height:1.05;font-weight:800;font-stretch:108%;font-variant-numeric:tabular-nums}.sum span{font-size:15px;color:var(--mute)}
+.cost h3{font-size:20px;margin:36px 0 0}
+.city td,.city th{border-color:light-dark(#bcd8dc,#28525d);padding:10px 8px}.city th{border-bottom-color:var(--water)}
+.city th:not(:first-child),.city td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%;padding-left:clamp(8px,3vw,44px)}
+.city td:first-child{font-weight:650}.city td:last-child,.city tfoot td{font-weight:800}.city tfoot td{border-top:3px solid var(--water);border-bottom:0}
+.mix{display:flex;height:12px;margin-top:5px;border-radius:0 3px 3px 0;overflow:hidden;min-width:3px}.mix i:first-child{background:var(--water)}.mix i:last-child{background:var(--p2)}
+.keys{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:14px;margin:8px 0 4px}.keys span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;background:var(--k)}
 .cost{background:var(--soft);padding-block:clamp(28px,4vw,56px)}
 .bars{display:grid;gap:8px;margin-top:20px}
 .bar{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:12px;align-items:center;font-size:15px}
@@ -102,7 +109,7 @@ form .w{grid-column:span 2}
 .each{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:16px}.each b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.each span{border-left:8px solid var(--c);padding-left:12px}
 @media(max-width:820px){.duo{grid-template-columns:minmax(0,1fr)}.tools{grid-template-columns:1fr 1fr}.tools>:first-child{grid-column:1/-1}form{grid-template-columns:1fr 1fr}
  .co{display:none}.links .cl{display:inline}}
-@media(max-width:600px){thead{display:none}tbody tr{display:grid;grid-template-columns:repeat(3,56px) 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}tr.full,tr.flash{background:var(--soft)}td{border:0;padding:0!important}td.nmc{grid-column:1/-1}td.ck{width:auto}td.ck::after{content:attr(data-n);display:block;font-size:13px;line-height:1.2;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td.pr{width:auto}.bar{grid-template-columns:1fr;gap:2px}.deck input{font-size:16px}}
+@media(max-width:720px){.list thead{display:none}.list tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}tr.full,tr.flash{background:var(--soft)}.list td{border:0;padding:0!important}td.nmc{grid-column:1/-1}td.ck{width:auto;grid-column:span 2}td.ck::after{content:attr(data-n);display:block;font-size:13px;line-height:1.2;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td.pr{width:auto;grid-column:span 3}td.pr::before{content:attr(data-n);display:block;font-size:13px;color:var(--mute)}.bar{grid-template-columns:1fr;gap:2px}.deck input{font-size:16px}}
 @media(min-width:821px){.links .cl{display:none}}
 @media(prefers-reduced-motion:reduce){.sw{transition:none}}
 </style></head><body>
@@ -120,9 +127,9 @@ form .w{grid-column:span 2}
 <p id="msg" role="status" hidden></p>
 <div class="tools"><label class="f">Search pool, city or county<input type="text" id="q" autocomplete="off"></label>
 <label class="f">Show<select id="show"><option value="all">All pools</option></select></label>
-<label class="f">Sort by<select id="sort"><option value="city">City</option><option value="county">County</option><option value="least">Fewest visits first</option><option value="price">Price, high to low</option></select></label>
+<label class="f">Sort by<select id="sort"><option value="city">City</option><option value="county">County</option><option value="least">Fewest visits first</option><option value="price">Ticket price, high to low</option><option value="spend">Overall spent, high to low</option></select></label>
 <span class="sub" id="cnt" style="padding-bottom:12px"></span></div>
-<table><thead><tr><th>Pool</th><th class="co">Coordinates</th><th class="ck" data-h="1"></th><th class="ck" data-h="2"></th><th class="ck" data-h="3"></th><th class="pr">Ticket per person</th></tr></thead><tbody id="tb"></tbody></table>
+<table><thead><tr><th>Pool</th><th class="co">Coordinates</th><th class="ck" data-h="1"></th><th class="ck" data-h="2"></th><th class="ck" data-h="3"></th><th class="pr">Ticket per person</th><th class="pr">Other expenses</th></tr></thead><tbody id="tb"></tbody></table>
 <details id="addbox"><summary>Add a pool we missed</summary><form id="add">
 <label class="f w">Name<input type="text" id="a-name" maxlength="80" required></label><label class="f w">City<input type="text" id="a-city" maxlength="40" required></label><label class="f w">Address<input type="text" id="a-addr" maxlength="120"></label>
 <label class="f w">Coordinates, such as 54.6872, 25.2797<input type="text" id="a-geo" required></label><label class="f">Length<select id="a-len"><option value="25">25 m</option><option value="50">50 m</option></select></label><label class="f">Lanes<input type="text" id="a-lanes" inputmode="numeric"></label><label class="f w">Website<input type="text" id="a-web" inputmode="url" maxlength="300"></label><button class="btn">Add pool</button></form><p id="a-err" class="note" role="alert" hidden></p></details>
@@ -200,6 +207,8 @@ const pname=n=>{const v=S.people.get('p'+n)?.name;return typeof v==='string'&&v.
 const key=(p,n)=>p.id+':'+n,been=(p,n)=>S.visits.has(key(p,n)),cnt=p=>N.filter(n=>been(p,n)).length;
 const counted=p=>p.ok||S.confirmed.has(p.id);
 const price=p=>{const v=S.prices.get(p.id)?.eur;return typeof v==='number'&&isFinite(v)?v:null};
+const other=p=>{const v=S.prices.get(p.id+':other')?.eur;return typeof v==='number'&&isFinite(v)?v:null};
+const cents=n=>Math.round(n*100)/100,tick=p=>(price(p)||0)*cnt(p),spent=p=>cents(tick(p)+(other(p)||0)),total=(l,f)=>cents(l.reduce((a,p)=>a+f(p),0));
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nice=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''};
 const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
@@ -233,13 +242,15 @@ function makeRow(p){
   const cl=el('span',{className:'cl'},link()),ls=el('span',{className:'links'});if(p.web)ls.append(el('a',{href:p.web,target:'_blank',rel:'noopener',ariaLabel:'Website of '+p.name},'Website'));ls.append(cl);cell.append(ls);
   const conf=el('button',{type:'button',className:'btn sm'},'Length not confirmed. Count it');conf.onclick=()=>save('confirmed',p.id,{ok:true});
   if(!p.ok)cell.append(conf);
-  if(p.mine){const d=el('button',{type:'button',className:'btn q sm'},'Remove');let a=0;d.onclick=()=>{if(!a){a=1;d.textContent='Tap again to remove';setTimeout(()=>{a=0;d.textContent='Remove'},4000);return}for(const n of N)if(been(p,n))save('visits',key(p,n),null);if(price(p)!=null)save('prices',p.id,null);save('custom',p.id,null)};cell.append(d)}
+  if(p.mine){const d=el('button',{type:'button',className:'btn q sm'},'Remove');let a=0;d.onclick=()=>{if(!a){a=1;d.textContent='Tap again to remove';setTimeout(()=>{a=0;d.textContent='Remove'},4000);return}for(const n of N)if(been(p,n))save('visits',key(p,n),null);if(price(p)!=null)save('prices',p.id,null);if(other(p)!=null)save('prices',p.id+':other',null);save('custom',p.id,null)};cell.append(d)}
   const ck=N.map(n=>{const c=el('input',{type:'checkbox',className:'c'+n});c.onchange=()=>save('visits',key(p,n),c.checked?{on:today()}:null);return c});
-  const pr=el('input',{type:'text',inputMode:'decimal',ariaLabel:'Ticket price per person in euros, '+p.name,autocomplete:'off'});
-  pr.onchange=()=>{const s=pr.value.trim().replace('€','').replace(',','.');if(!s)return save('prices',p.id,null);const v=Math.round(+s*100)/100;if(!(v>=0&&v<=500)){say('Enter the price of '+p.name+' as a number, such as 6.50.');return paint()}save('prices',p.id,{eur:v})};
-  pr.onkeydown=e=>{if(e.key==='Enter')pr.blur()};
-  tr.append(cell,el('td',{className:'co'},link()),...ck.map(c=>el('td',{className:'ck'},c)),el('td',{className:'pr'},el('span',{className:'eur'},pr)));
-  return{p,tr,ck,pr,conf};
+  const money=(id,what,max)=>{const i=el('input',{type:'text',inputMode:'decimal',ariaLabel:what+' in euros, '+p.name,autocomplete:'off'});
+    i.onchange=()=>{const s=i.value.trim().replace('€','').replace(/\s/g,'').replace(',','.');if(!s)return save('prices',id,null);const v=cents(+s);if(!(v>=0&&v<=max)){say(what+' for '+p.name+' should be a number up to '+max+', such as 6.50.');return paint()}save('prices',id,{eur:v})};
+    i.onkeydown=e=>{if(e.key==='Enter')i.blur()};return i};
+  const pr=money(p.id,'Ticket per person',500),ot=money(p.id+':other','Other expenses',10000);
+  const cash=(i,n)=>{const t=el('td',{className:'pr'},el('span',{className:'eur'},i));t.dataset.n=n;return t};
+  tr.append(cell,el('td',{className:'co'},link()),...ck.map(c=>el('td',{className:'ck'},c)),cash(pr,'Ticket per person'),cash(ot,'Other expenses'));
+  return{p,tr,ck,pr,ot,conf};
 }
 function syncPools(){
   const mine=[...S.custom].filter(([,d])=>typeof d.name==='string'&&Number.isFinite(d.lat)&&Number.isFinite(d.lng)).map(([id,d])=>({id,name:d.name,city:String(d.city||''),county:'Added by us',addr:String(d.addr||''),lat:d.lat,lng:d.lng,lanes:+d.lanes||0,ok:true,note:'',len:d.len===50?50:25,web:/^https:\/\//.test(d.web||'')?d.web:'',mine:true}));
@@ -251,7 +262,7 @@ function syncPools(){
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function arrange(){
   const s=$('sort').value,az=(a,b)=>a.city.localeCompare(b.city,'lt')||a.name.localeCompare(b.name,'lt');
-  const f={city:az,county:(a,b)=>a.county.localeCompare(b.county,'lt')||az(a,b),least:(a,b)=>counted(b)-counted(a)||cnt(a)-cnt(b)||az(a,b),price:(a,b)=>(price(b)??-1)-(price(a)??-1)||az(a,b)}[s];
+  const f={city:az,county:(a,b)=>a.county.localeCompare(b.county,'lt')||az(a,b),least:(a,b)=>counted(b)-counted(a)||cnt(a)-cnt(b)||az(a,b),spend:(a,b)=>spent(b)-spent(a)||az(a,b),price:(a,b)=>(price(b)??-1)-(price(a)??-1)||az(a,b)}[s];
   $('tb').append(...[...pools].sort(f).map(p=>rows.get(p.id).tr));filter();
 }
 function filter(){
@@ -288,7 +299,7 @@ function paintPick(){
   const p=pools.find(x=>x.id===sel),b=$('pick');b.replaceChildren();$('goto').hidden=!p;
   if(!p){b.append(el('p',{},'Each dot is a pool, and the bigger ones are 50 m. A dot fills with a colour for every swimmer who has been. Dots in busy cities are nudged apart.'));return}
   const who=N.filter(n=>been(p,n)).map(n=>{const d=nice(S.visits.get(key(p,n)).on);return pname(n)+(d?' ('+d+')':'')}),e=price(p);
-  b.append(el('b',{},p.name),el('p',{},p.city+(p.ok?' · '+p.len+' m':'')+(e!=null?' · '+euro(e):'')+' · '+(counted(p)?who.length?who.join(', '):'nobody yet':'length not confirmed')));if(p.web)b.append(el('a',{href:p.web,target:'_blank',rel:'noopener',style:'color:inherit;font-weight:650;display:inline-block;padding-block:6px'},'Website'));
+  b.append(el('b',{},p.name),el('p',{},p.city+(p.ok?' · '+p.len+' m':'')+(e!=null?' · '+euro(e)+' ticket':'')+(other(p)?' · '+euro(other(p))+' other':'')+' · '+(counted(p)?who.length?who.join(', '):'nobody yet':'length not confirmed')));if(p.web)b.append(el('a',{href:p.web,target:'_blank',rel:'noopener',style:'color:inherit;font-weight:650;display:inline-block;padding-block:6px'},'Website'));
 }
 $('goto').onclick=()=>{const r=rows.get(sel);if(!r)return;if(r.tr.hidden){$('q').value='';$('show').value='all';filter()}r.tr.scrollIntoView({block:'center'});r.tr.classList.add('flash');setTimeout(()=>r.tr.classList.remove('flash'),1800)};
 $('dice').onclick=()=>{const ok=pools.filter(p=>counted(p)&&p.id!==sel),m=Math.min(...ok.map(cnt)),c=ok.filter(p=>cnt(p)===m);if(c.length)pick(c[Math.floor(Math.random()*c.length)])};
@@ -299,20 +310,34 @@ function paint(){
   const on=pools.filter(counted),T=on.length;
   document.querySelectorAll('.lane').forEach((l,i)=>{const n=i+1,k=on.filter(p=>been(p,n)).length,inp=l.querySelector('input');if(document.activeElement!==inp)inp.value=pname(n);inp.disabled=locked;l.querySelector('span').textContent=k+' of '+T+' pools';l.querySelector('.sw').style.setProperty('--p',T?k/T:0)});
   document.querySelectorAll('[data-h]').forEach(h=>h.textContent=pname(+h.dataset.h));
-  for(const{p,tr,ck,pr,conf}of rows.values()){
+  for(const{p,tr,ck,pr,ot,conf}of rows.values()){
     ck.forEach((c,i)=>{c.checked=been(p,i+1);c.disabled=locked||!counted(p);c.setAttribute('aria-label',pname(i+1)+' visited '+p.name);const d=S.visits.get(key(p,i+1))?.on;c.title=d?nice(d):'';c.parentNode.dataset.n=pname(i+1)});
-    if(document.activeElement!==pr){const e=price(p);pr.value=e==null?'':e.toFixed(2)}pr.disabled=locked;conf.hidden=counted(p);conf.disabled=locked;tr.classList.toggle('full',cnt(p)===3)}
+    for(const[i,e]of[[pr,price(p)],[ot,other(p)]]){if(document.activeElement!==i)i.value=e==null?'':e.toFixed(2);i.disabled=locked}conf.hidden=counted(p);conf.disabled=locked;tr.classList.toggle('full',cnt(p)===3)}
   const sh=$('show'),v=sh.value,opts=[['all','All pools'],['none','Nobody has been'],...N.map(n=>['m'+n,'Left for '+pname(n)]),['done','Done by all three'],['long','50 m pools'],['conf','Length not confirmed']];
   if(document.activeElement!==sh){sh.replaceChildren(...opts.map(([a,b])=>el('option',{value:a},b)));sh.value=v||'all'}
   /* figures */
-  const any=on.filter(p=>cnt(p)).length,all=on.filter(p=>cnt(p)===3).length,pd=pools.filter(p=>price(p)!=null),paid=n=>pd.reduce((a,p)=>a+(been(p,n)?price(p):0),0),tot=N.reduce((a,n)=>a+paid(n),0);
-  $('figs').replaceChildren(...[[any+' / '+T,'pools with at least one visit'],[all,'done by all three'],[euro(tot),'spent on tickets together'],[pd.length?euro(Math.round(pd.reduce((a,p)=>a+price(p),0)/pd.length*100)/100):'–','average ticket']].map(([b,s])=>el('div',{},el('b',{},String(b)),el('span',{},s))));
+  const any=on.filter(p=>cnt(p)).length,all=on.filter(p=>cnt(p)===3).length,pd=pools.filter(p=>price(p)!=null),paid=n=>total(pd,p=>been(p,n)?price(p):0),tk=total(pools,tick),oth=total(pools,p=>other(p)||0),tot=cents(tk+oth);
+  $('figs').replaceChildren(...[[any+' / '+T,'pools with at least one visit'],[all,'done by all three'],[euro(tot),'spent overall'],[pd.length?euro(Math.round(pd.reduce((a,p)=>a+price(p),0)/pd.length*100)/100):'–','average ticket']].map(([b,s])=>el('div',{},el('b',{},String(b)),el('span',{},s))));
   const by=new Map;for(const p of on)by.set(p.county,[...(by.get(p.county)||[]),p]);
   $('cty').replaceChildren(el('h3',{},'By county, one tile per pool'),...[...by].sort((a,b)=>b[1].length-a[1].length).map(([c,l])=>el('div',{},el('span',{},c),el('div',{className:'tiles',role:'img',ariaLabel:l.filter(cnt).length+' of '+l.length+' visited'},...l.map(p=>{const t=el('span',{className:'tile',title:p.name});N.forEach(n=>{const s=el('span',{className:'c'+n});if(been(p,n))s.style.background='var(--c)';t.append(s)});return t})))));
   const C=$('cost');C.replaceChildren();
-  if(!pd.length)C.append(el('p',{style:'margin-top:10px;max-width:60ch'},'No prices yet. Enter a ticket price beside a pool, and this section compares pools and adds up what each of you has spent.'));
-  else{const s=[...pd].sort((a,b)=>price(a)-price(b)),mx=price(s[s.length-1])||1;
-    C.append(el('div',{className:'each'},...N.map(n=>el('span',{className:'c'+n},el('b',{},euro(paid(n))),pname(n)))),el('div',{className:'bars'},...s.map(p=>{const i=el('i',{},euro(price(p)));i.style.setProperty('--w',price(p)/mx);return el('div',{className:'bar'},el('span',{},p.name+', '+p.city),i)})),el('p',{className:'note'},'Cheapest first. Totals count one ticket for each ticked visit to a pool with a price.'))}
+  if(!pd.length&&!pools.some(p=>other(p)!=null))C.append(el('p',{style:'margin-top:10px;max-width:60ch'},'Nothing entered yet. Add a ticket price or other expenses beside a pool, and the totals appear here.'));
+  else{
+    C.append(el('div',{className:'sum'},...[[tot,'overall'],[tk,'tickets only'],[oth,'other expenses']].map(([v,t])=>el('div',{},el('b',{},euro(v)),el('span',{},t)))),
+      el('h3',{},'Tickets per person'),el('div',{className:'each'},...N.map(n=>el('span',{className:'c'+n},el('b',{},euro(paid(n))),pname(n)))));
+    const g=new Map;for(const p of pools)if(spent(p)>0)g.set(p.city,[...(g.get(p.city)||[]),p]);
+    const c=[...g].map(([n,l])=>({n,t:total(l,tick),o:total(l,p=>other(p)||0),a:total(l,spent)})).sort((a,b)=>b.a-a.a||a.n.localeCompare(b.n,'lt'));
+    if(c.length){
+      const key=(t,k)=>{const e=el('span',{},t);e.style.setProperty('--k',k);return e},row=(n,t,o,a,x)=>el('tr',{},el('td',{},n,...(x?[x]:[])),...[t,o,a].map(v=>el('td',{},euro(v))));
+      C.append(el('h3',{},'Spent per city'),el('div',{className:'keys'},key('Tickets','var(--water)'),key('Other expenses','var(--p2)')),
+        el('table',{className:'city'},el('thead',{},el('tr',{},...['City','Tickets','Other','Overall'].map(t=>el('th',{scope:'col'},t)))),
+          el('tbody',{},...c.map(x=>{const m=el('div',{className:'mix',ariaHidden:'true'},el('i'),el('i'));m.style.width=x.a/c[0].a*100+'%';m.firstChild.style.width=x.t/x.a*100+'%';m.lastChild.style.width=x.o/x.a*100+'%';return row(x.n,x.t,x.o,x.a,m)})),
+          el('tfoot',{},row('All cities',tk,oth,tot))));
+    }
+    if(pd.length){const s=[...pd].sort((a,b)=>price(a)-price(b)),mx=price(s[s.length-1])||1;
+      C.append(el('h3',{},'Ticket prices, cheapest first'),el('div',{className:'bars'},...s.map(p=>{const i=el('i',{},euro(price(p)));i.style.setProperty('--w',price(p)/mx);return el('div',{className:'bar'},el('span',{},p.name+', '+p.city),i)})))}
+    C.append(el('p',{className:'note'},'Ticket totals count one ticket for each ticked visit. Other expenses are one amount per pool for the whole group, counted as soon as you enter them.'));
+  }
   if(spots.length!==pools.length||spots.some((s,i)=>s.p.id!==pools[i].id))drawMap();else paintMap();
   paintPick();
 }
@@ -333,7 +358,7 @@ async function connect(){
   const mode=URL_?'':'demo.',subs=[];
   let state=ls.get(mode+'state')||null,queue=ls.get(mode+'queue')||[],pin=ls.get('pin')||'',busy=false,again=false,last=0;
   const note=t=>{$('sync').textContent=t};
-  const label=(c,id)=>{const[p,n]=id.split(':'),q=pools.find(x=>x.id===p);return(q?q.name+', '+q.city:'')+(c==='visits'?' / '+pname(+n):'')};
+  const label=(c,id)=>{const[p,n]=id.split(':'),q=pools.find(x=>x.id===p);return(q?q.name+', '+q.city:'')+(c==='visits'?' / '+pname(+n):n==='other'?' / Other expenses':'')};
   /* what the page shows: the sheet plus changes still waiting to be sent */
   const view=c=>{const m={...(state?.[c]||{})};for(const o of queue)if(o.c===c){if(o.data)m[o.id]=o.data;else delete m[o.id]}return m};
   const emit=()=>subs.forEach(({c,f})=>{const m=view(c);f({docs:Object.keys(m).map(id=>({id,data:()=>m[id]})),metadata:{fromCache:false}})});

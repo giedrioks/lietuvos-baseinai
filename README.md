@@ -34,6 +34,7 @@ Open the address, enter the PIN once on each device, and start ticking.
 - Ticks made without a connection stay on the device and are sent once the sheet answers.
 - Other people's changes appear within about 20 seconds.
 - You can edit the sheet by hand. Keep the tab names, the header row and the `id` column as they are.
+- Ticket prices and other expenses are both in the `prices` tab. Rows with an id ending in `:other` are other expenses.
 - If you change `Code.gs` or the PIN later, use **Deploy > Manage deployments > Edit > New version**.
   This keeps the same URL.
 - While `config.js` is empty, the page works as a demo and saves in one browser only. Demo ticks do not move to the sheet.
